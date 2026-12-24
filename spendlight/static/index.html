@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c101d">
+  <title>Spendlight — private expense clarity</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">S</div><span>spend<span>light</span></span></div>
+    <nav>
+      <button class="nav-item active" data-page="dashboard"><i>◈</i> Overview</button>
+      <button class="nav-item" data-page="transactions"><i>≡</i> Transactions</button>
+      <button class="nav-item" data-page="fire"><i>✦</i> FIRE planner</button>
+      <button class="nav-item" data-page="imports"><i>↥</i> Import centre</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="local-note"><span class="lock">⌁</span><div><strong>Private by design</strong><small>Saved only on this device</small></div></div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+      <div><p class="eyebrow">YOUR MONEY, IN FOCUS</p><h1 id="pageTitle">Your dashboard</h1></div>
+      <div class="top-actions"><button class="import-button" data-go="imports">Import statement <b>+</b></button><div class="avatar">S</div></div>
+    </header>
+
+    <section id="dashboard" class="page active-page">
+      <div class="period-bar glass">
+        <div class="segmented" role="group">
+          <button data-range="month">This month</button>
+          <button data-range="year" class="selected">This year</button>
+          <button data-range="all">All time</button>
+          <button data-range="custom">Custom</button>
+        </div>
+        <div class="date-inputs"><label>From <input type="date" id="fromDate"></label><span>→</span><label>To <input type="date" id="toDate"></label><button id="applyDates">Apply</button></div>
+      </div>
+      <div class="hero-card">
+        <div class="hero-grid"></div><div class="orb orb-one"></div><div class="orb orb-two"></div>
+        <div class="hero-copy"><p>YOUR SPEND IN THIS PERIOD</p><h2 id="totalSpend">₹0</h2><div class="compare"><span class="trend">↗</span><span id="transactionCount">No purchases yet</span></div></div>
+        <div class="hero-message"><span class="sparkle">✦</span><p id="insightText">Import a statement to uncover your spending story.</p></div>
+      </div>
+      <div class="metrics-grid">
+        <article class="metric-card"><div class="metric-icon purple">⌁</div><p>Transactions</p><strong id="metricCount">0</strong><span id="cashbackText">cleansed & analysed</span></article>
+        <article class="metric-card"><div class="metric-icon amber">◎</div><p>Top category</p><strong id="topCategory">—</strong><span id="topCategoryAmount">No data yet</span></article>
+        <article class="metric-card"><div class="metric-icon blue">↯</div><p>Data quality</p><strong id="qualityMetric">100%</strong><span id="qualityText">ready for imports</span></article>
+      </div>
+      <div class="dashboard-grid">
+        <article class="panel spend-panel"><div class="panel-heading"><div><p class="eyebrow">SPENDING PULSE</p><h3>Where your money went</h3></div><div class="chart-legend-wrap"><div id="chartLegend" class="chart-legend"></div><button class="text-button" data-go="transactions">View all →</button></div></div><div class="chart-wrap"><canvas id="spendChart"></canvas><div class="chart-tooltip" id="chartTooltip" hidden></div><div class="empty-chart" id="chartEmpty">Your monthly spending trend will appear here.</div></div></article>
+        <article class="panel category-panel"><div class="panel-heading"><div><p class="eyebrow">CATEGORIES</p><h3>Breakdown</h3></div></div><div id="categoryList" class="category-list"><div class="empty-state small">Nothing to break down yet.</div></div></article>
+        <article class="panel account-panel"><div class="panel-heading"><div><p class="eyebrow">PAYMENT METHODS</p><h3>At a glance</h3></div></div><div id="accountList" class="account-list"><div class="empty-state small">Import a card or UPI export.</div></div></article>
+        <article class="panel recent-panel"><div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h3>Latest purchases</h3></div><button class="text-button" data-go="transactions">Open ledger →</button></div><div id="recentList" class="recent-list"><div class="empty-state small">Your latest activity will live here.</div></div></article>
+      </div>
+    </section>
+
+    <section id="transactions" class="page">
+      <div class="section-heading"><div><p class="eyebrow">SMART LEDGER</p><h2>Every transaction, explained.</h2><p>Search, filter and correct classifications. Your edits stay local.</p></div><div class="header-actions-group"><button class="quiet-button add-txn-btn" id="openAddTransaction">+ Add transaction</button><button class="import-button" data-go="imports">Add file <b>+</b></button></div></div>
+      <div class="filter-bar glass">
+        <div class="search-wrap"><span>⌕</span><input id="searchTransactions" placeholder="Search merchants, descriptions…"></div>
+        <input type="date" id="txnFromDate" title="From date">
+        <input type="date" id="txnToDate" title="To date">
+        <select id="categoryFilter"><option value="">All categories</option></select>
+        <select id="accountFilter"><option value="">All payment methods</option></select>
+        <select id="typeFilter"><option value="">All types</option></select>
+        <select id="sourceFilter"><option value="">All sources</option></select>
+        <label class="check-label"><input type="checkbox" id="showIgnored"> Show excluded</label>
+      </div>
+      <div class="selection-bar glass" id="selectionBar">
+        <span id="filteredSummary">0 transactions</span>
+        <span id="selectedSummary" class="selected-summary"></span>
+        <button type="button" class="text-button" id="clearSelection" hidden>Clear selection</button>
+      </div>
+      <div class="table-card"><div class="table-scroll"><table><thead><tr><th class="col-check"><input type="checkbox" id="selectAllTxns" aria-label="Select all"></th><th aria-sort="descending"><button type="button" class="sort-button" data-sort="date" aria-label="Sort by date descending">Date <span aria-hidden="true">↓</span></button></th><th aria-sort="none"><button type="button" class="sort-button" data-sort="description" aria-label="Sort by transaction ascending">Transaction <span aria-hidden="true"></span></button></th><th>Method</th><th>Category</th><th aria-sort="none"><button type="button" class="sort-button" data-sort="amount" aria-label="Sort by amount ascending">Amount <span aria-hidden="true"></span></button></th><th></th></tr></thead><tbody id="transactionTable"></tbody></table></div><div id="tableEmpty" class="empty-state table-empty">No transactions match these filters.</div></div>
+    </section>
+
+    <section id="fire" class="page">
+      <div class="section-heading"><div><p class="eyebrow">FINANCIAL INDEPENDENCE</p><h2>Build your FIRE plan.</h2><p>Estimate your take-home income, investment growth, and target corpus.</p></div></div>
+      <div class="fire-disclaimer">Planning estimate only. Your effective tax rate is applied to salary, RSUs, and bonus; all after-tax RSUs and bonus are assumed invested.</div>
+      <form id="firePlanForm">
+        <div class="fire-input-grid">
+          <article class="panel fire-input-panel">
+            <p class="eyebrow">INCOME &amp; SAVINGS</p>
+            <h3>Your compensation</h3>
+            <div class="fire-fields">
+              <label>Monthly gross salary <span>₹</span><input id="fireSalary" name="monthly_salary" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+              <label>Effective tax rate <span>%</span><input id="fireTaxRate" name="tax_rate" type="number" min="0" max="60" step="0.5" value="20" required></label>
+              <label>Quarterly RSU value (gross) <span>₹ / vest</span><input id="fireRsu" name="quarterly_rsu" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+              <label>Annual bonus (gross) <span>₹</span><input id="fireBonus" name="annual_bonus" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+              <label>Bonus payout month<select id="fireBonusMonth" name="bonus_month"><option value="1">January</option><option value="2">February</option><option value="3" selected>March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></label>
+              <label>Current invested corpus <span>₹</span><input id="fireCorpus" name="current_corpus" type="number" min="0" max="1000000000000" step="10000" value="0" required></label>
+              <label>Salary invested each month <span>% of take-home</span><input id="fireSavingsRate" name="salary_investment_rate" type="number" min="0" max="100" step="0.5" value="0" required></label>
+            </div>
+            <div class="fire-event-section">
+              <div class="fire-event-heading"><strong>Future compensation changes</strong><button type="button" class="text-button" id="addSalaryChange">+ Add change</button></div>
+              <div id="fireSalaryChanges" class="fire-event-list"></div>
+              <small>Each event sets gross monthly salary. Optionally update quarterly RSUs or the annual bonus; leave those fields blank to keep the prior amount, or enter 0 to stop it.</small>
+            </div>
+            <details class="fire-method-note">
+              <summary>How income and compensation changes are calculated</summary>
+              <div class="fire-method-content">
+                <p>Estimated take-home salary = gross monthly salary × (1 − effective tax rate ÷ 100). RSU vests and the annual bonus use the same tax-rate estimate, and their after-tax values are invested in the scheduled months.</p>
+                <p>A dated compensation event sets the new gross monthly salary from that month onward. Its optional RSU and bonus values also apply from that month onward; a blank value inherits the prior amount, while 0 turns it off. Older saved annual raises are converted to dated salary events.</p>
+              </div>
+            </details>
+          </article>
+          <article class="panel fire-input-panel">
+            <p class="eyebrow">YOUR FIRE ASSUMPTIONS</p>
+            <h3>Spending &amp; growth</h3>
+            <div class="fire-fields">
+              <label>Monthly expenses today <span>₹ / month</span><input id="fireExpenses" name="monthly_expenses" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+              <label>Annual expense inflation <span>%</span><input id="fireInflation" name="inflation_rate" type="number" min="0" max="30" step="0.01" value="6" required></label>
+              <label>Safe withdrawal rate (SWR) <span>%</span><input id="fireSwr" name="swr" type="number" min="0.1" max="20" step="0.1" value="4" required></label>
+              <label>Expected annual investment return <span>%</span><input id="fireReturn" name="return_rate" type="number" min="-99" max="100" step="0.1" value="8" required></label>
+              <label>Target FIRE in<select id="fireTargetYears" name="target_years"><option value="1">1 year</option><option value="2">2 years</option><option value="3">3 years</option><option value="4">4 years</option><option value="5" selected>5 years</option></select></label>
+              <label>Projection horizon<select id="fireHorizonYears" name="horizon_years"><option value="5" selected>5 years</option><option value="10">10 years</option><option value="20">20 years</option><option value="30">30 years</option></select></label>
+            </div>
+            <div class="fire-assumption-note">RSUs are invested quarterly. The annual bonus is invested in the selected month. Returns are compounded monthly; salary contributions are made monthly.</div>
+            <div class="fire-event-section">
+              <div class="fire-event-heading"><strong>One-time planned expenses</strong><button type="button" class="text-button" id="addPlannedExpense">+ Add expense</button></div>
+              <div id="firePlannedExpenses" class="fire-event-list"></div>
+              <small>Enter the amount in the event year’s rupees. Each event is paid in its selected month and reduces the projected portfolio.</small>
+            </div>
+            <details class="fire-expense-estimator">
+              <summary>Estimate expenses by category (optional)</summary>
+              <div class="fire-expense-estimator-content">
+                <p>Break down a realistic monthly budget. Enter amounts for any categories you want to include; add or remove custom categories as needed.</p>
+                <label class="fire-category-default-rate">Default annual inflation for blank category rates <span>%</span><input id="fireCategoryDefaultInflation" type="number" min="0" max="30" step="0.1" value="6" required><small>Starts with your Annual expense inflation assumption. You can set a different fallback here.</small></label>
+                <div id="fireExpenseCategories" class="fire-expense-category-list"></div>
+                <button type="button" class="text-button" id="addFireExpenseCategory">+ Add custom category</button>
+                <div class="fire-expense-estimate">
+                  <div><small>Estimated monthly total</small><strong id="fireExpenseEstimateTotal">—</strong></div>
+                  <div><small>Blended annual inflation</small><strong id="fireExpenseEstimateInflation">—</strong></div>
+                  <button type="button" class="import-button" id="applyFireExpenseEstimate" disabled>Use &amp; save estimate</button>
+                </div>
+                <p id="fireExpenseEstimateStatus" class="fire-expense-estimate-status" role="status"></p>
+              </div>
+            </details>
+            <details class="fire-method-note">
+              <summary>How expenses and the FIRE target are calculated</summary>
+              <div class="fire-method-content">
+                <p>Projected monthly expenses in year <em>n</em> = max(0, today’s monthly expenses − simulated monthly cut) × (1 + inflation rate ÷ 100)<sup>n</sup> × that year’s planned expense percentage ÷ 100. The cut is zero except when estimating the expense reduction needed to reach FIRE.</p>
+                <p>A one-time expense is added in its selected month at the nominal amount entered for that year. Required FIRE corpus = projected monthly expenses × 12 ÷ (SWR ÷ 100).</p>
+                <p>The optional category estimator applies each category’s inflation override, or its fallback rate when blank. Blended inflation = Σ(monthly category amount × category inflation) ÷ total monthly amount. This weighted average approximates overall inflation; it is not a detailed year-by-year projection of independently growing categories. “Use &amp; save estimate” copies the total and blended rate into the main assumptions and saves the full plan, including category amounts and notes.</p>
+              </div>
+            </details>
+          </article>
+        </div>
+        <div class="fire-form-actions"><button type="submit" class="import-button">Save FIRE plan</button><span id="fireSaveStatus" role="status">Changes are saved only on this device.</span></div>
+      </form>
+
+      <div class="fire-income-strip panel">
+        <div><small>Estimated monthly take-home salary</small><strong id="fireNetSalary">₹0</strong></div>
+        <div><small>After-tax RSU per quarter</small><strong id="fireNetRsu">₹0</strong></div>
+        <div><small>After-tax annual bonus</small><strong id="fireNetBonus">₹0</strong></div>
+        <div><small>Estimated after-tax annual income at current salary</small><strong id="fireAnnualNet">₹0</strong></div>
+        <details class="fire-method-note">
+          <summary>How these income estimates are calculated</summary>
+          <div class="fire-method-content">
+            <p>Monthly take-home = current gross monthly salary × (1 − tax rate ÷ 100). After-tax quarterly RSU and annual bonus values use the same rate.</p>
+            <p>Estimated annual income at current compensation = 12 × monthly take-home + 4 × after-tax quarterly RSU + after-tax annual bonus. This is a current-compensation estimate; future changes appear in the yearly projection.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="fire-results-grid">
+        <article class="fire-result-card"><p class="eyebrow">PROJECTED IN TARGET YEAR</p><strong id="fireProjectedTarget">₹0</strong><small id="fireProjectionCaption">Projected net worth at year 5</small></article>
+        <article class="fire-result-card"><p class="eyebrow">FIRE CORPUS NEEDED</p><strong id="fireTargetCorpus">₹0</strong><small id="fireTargetCaption">Inflation-adjusted for year 5</small><small id="fireTargetMultiple">25× annual expenses at your SWR</small></article>
+        <article class="fire-result-card"><p class="eyebrow">SALARY TO INVEST TO REACH FIRE</p><strong id="fireRequiredRate">—</strong><small id="fireRequiredCaption">Of estimated monthly take-home salary</small></article>
+      </div>
+      <details class="fire-method-note fire-results-method">
+        <summary>How the headline results are calculated</summary>
+        <div class="fire-method-content">
+          <p>Monthly return = (1 + expected annual return ÷ 100)<sup>1/12</sup> − 1. Monthly cash shortfall = max(0, monthly expenses + one-time costs + salary investment − take-home salary). Month-end corpus = max(0, prior corpus × (1 + monthly return) + salary investment + after-tax RSU/bonus − cash shortfall). Unfunded amounts are tracked after the corpus reaches zero.</p>
+          <p>Salary contributions are capped at available take-home after monthly and one-time expenses. For the expense-cut estimate, the simulated cut is also treated as extra investable cash when there is salary surplus.</p>
+          <p>The annual-expense multiple is required FIRE corpus ÷ (12 × projected monthly expenses), equivalent to 100 ÷ SWR percentage. The required salary investment rate is found by testing rates from 0% to 100% and narrowing to the lowest rate that reaches the selected target under the same simulation.</p>
+        </div>
+      </details>
+
+      <article class="panel fire-sustainability-panel">
+        <div class="panel-heading"><div><p class="eyebrow">SPENDING POWER</p><h3>What your projected corpus can support</h3></div><p class="fire-detail-intro">Based on the selected target year, SWR, expected returns, and expense inflation.</p></div>
+        <div class="fire-sustainability-grid">
+          <div class="fire-sustainability-card"><small>Monthly spend at SWR</small><strong id="fireSustainableExpense">—</strong><span id="fireSustainableCaption"></span></div>
+          <div class="fire-sustainability-card"><small>Difference from planned monthly expense</small><strong id="fireSustainableGap">—</strong><span id="fireSustainableGapCaption"></span></div>
+          <div class="fire-sustainability-card"><small>Portfolio runway at planned spending</small><strong id="fireRunway">—</strong><span id="fireRunwayCaption"></span></div>
+        </div>
+        <p class="fire-sustainability-note">Runway assumes no salary, RSUs, or bonus after the target year; monthly spending rises with inflation, scheduled one-time costs are included, and the portfolio earns your expected return. This is an estimate, not a guarantee.</p>
+        <details class="fire-method-note">
+          <summary>How spending power and runway are calculated</summary>
+          <div class="fire-method-content">
+            <p>Monthly spending at SWR = projected target-year corpus × (SWR ÷ 100) ÷ 12. The monthly difference is that amount minus the target year’s planned monthly expense; a positive result is above plan, and a negative result is below plan.</p>
+            <p>Runway starts with the projected corpus at the selected target year. Each month it applies (1 + expected annual return ÷ 100)<sup>1/12</sup> − 1, subtracts planned spending grown by monthly-equivalent inflation and any later scheduled one-time costs, and stops when the balance is depleted. No salary, RSUs, or bonus are assumed after the target year; the estimate is capped at 100 years.</p>
+          </div>
+        </details>
+      </article>
+
+      <article class="panel fire-detail-panel">
+        <div class="panel-heading"><div><p class="eyebrow">DETAILED VIEW</p><h3>Projected FIRE trajectory</h3></div><p class="fire-detail-intro">Adjust planned expense percentages by year. Salary events, expense events, and cash-flow shortfalls are reflected in projected net worth. Unallocated salary surplus is tracked separately and is not included in projected net worth.</p></div>
+        <div class="table-scroll"><table class="fire-table fire-projection-table"><thead><tr><th>In</th><th>Year-end gross salary / month</th><th>Take-home / month</th><th>Year-end RSU / quarter</th><th>Year-end annual bonus (gross)</th><th>Planned expense %</th><th>Monthly expenses then</th><th>One-time costs</th><th>Net worth change</th><th>Projected net worth</th><th>FIRE corpus needed</th><th>Progress</th><th>Unfunded expenses</th><th>Unallocated surplus (year total)</th></tr></thead><tbody id="fireProjections"></tbody></table></div>
+        <div id="fireProjectionNote" class="fire-projection-note"></div>
+        <details class="fire-method-note">
+          <summary>How to read the yearly projection</summary>
+          <div class="fire-method-content">
+            <p>Each row closes a 12-month projection period. Salary, quarterly RSU, and annual bonus values are the compensation in effect at year-end; contributions and windfalls use the effective dates and payout schedule.</p>
+            <p>Monthly expenses apply inflation and that projection year’s percentage. Net worth change = ending projected net worth − starting corpus for year 1 (or prior year’s ending corpus thereafter). Progress = projected net worth ÷ required FIRE corpus × 100. Unfunded expenses accumulate if the corpus reaches zero before planned costs are covered.</p>
+            <p>For each month, available surplus = max(0, take-home pay − planned monthly expenses − one-time costs). Salary investment = min(available surplus, take-home pay × salary investment rate). Unallocated surplus = available surplus − salary investment. The final column adds these monthly amounts over the year; this unallocated amount is neither treated as extra spending nor added to projected invested net worth.</p>
+            <p>Example with ₹1,60,000 take-home, ₹75,000 expenses, and no one-time cost: ₹85,000 is available. At a 30% investment rate, ₹48,000 is invested and ₹37,000 remains unallocated each month (₹4,44,000 for the year). At 100%, the full ₹85,000 surplus is invested and the unallocated amount is ₹0.</p>
+          </div>
+        </details>
+      </article>
+      <article class="panel fire-detail-panel">
+        <div class="panel-heading"><div><p class="eyebrow">MONTHLY TRACKER</p><h3>Plan vs actuals · <select id="fireTrackerYear" aria-label="Monthly tracker year"></select></h3></div><p class="fire-detail-intro">Monthly budgets use that year's “Monthly expenses then” amount and planned expense percentage. Categorize investment contributions as “Investments” to track actuals.</p></div>
+        <div class="table-scroll"><table class="fire-table fire-monthly-table"><thead><tr><th>Month</th><th>Planned expense</th><th>Actual expense</th><th>Spend variance</th><th>Planned investment</th><th>Actual invested</th><th>Investment variance</th></tr></thead><tbody id="fireMonthlyRows"><tr><td colspan="7">Loading monthly activity…</td></tr></tbody></table></div>
+        <div id="fireTrackerSummary" class="fire-tracker-summary-grid"></div>
+        <div id="fireTrackerStatus" class="fire-projection-note" role="status"></div>
+        <details class="fire-method-note">
+          <summary>How monthly actuals and variances are calculated</summary>
+          <div class="fire-method-content">
+            <p>Actual expenses sum non-ignored, non-duplicate expense transactions, exclude the Investments category, and subtract refunds. Actual investments sum debit expenses categorized as Investments.</p>
+            <p>Planned expenses use the projected monthly expense for that calendar month plus scheduled one-time costs. Planned salary investment = min(take-home × savings rate, max(0, take-home − monthly expenses − one-time costs)); after-tax RSUs and bonuses are added in their scheduled months.</p>
+            <p>Variance = actual − planned. Expense variance above zero is over plan; investment variance below zero is short of plan. The expense-cut-to-return-to-plan estimate spreads recorded overspending across the remaining months of the selected year.</p>
+          </div>
+        </details>
+      </article>
+    </section>
+
+    <section id="imports" class="page">
+      <div class="section-heading"><div><p class="eyebrow">IMPORT CENTRE</p><h2>Bring your data together.</h2><p>Read statements locally. Nothing leaves this computer.</p></div></div>
+      <div class="import-layout">
+        <article class="drop-card" id="dropZone">
+          <div class="upload-orb">↥</div>
+          <h3>Drop a statement here</h3>
+          <p>or choose a file from your computer</p>
+          <input id="filePicker" type="file" accept=".pdf,.csv,.tsv" hidden>
+          <div class="password-row" id="passwordRow" hidden>
+            <input id="pdfPassword" type="password" placeholder="PDF statement password">
+            <button class="choose-file" id="retryWithPassword" type="button">Unlock & import</button>
+          </div>
+          <button class="choose-file" id="chooseFile">Choose file</button>
+          <small>Supports PDF, CSV and TSV · up to your browser’s local limit</small>
+        </article>
+        <article class="parser-card">
+          <p class="eyebrow">IMPORTERS READY</p>
+          <h3>Start with what you have</h3>
+          <div id="parserList"></div>
+        </article>
+      </div>
+      <div id="importResult" class="import-result" aria-live="polite"></div>
+      <article class="panel rule-panel">
+        <div><p class="eyebrow">AUTOMATIC CLEAN-UP</p><h3>Transparent rules, not a black box.</h3></div>
+        <div class="rule-list">
+          <span><b>↔</b> Card payments & cyclic self-transfers are excluded</span>
+          <span><b>⊙</b> Same merchant, amount & nearby date are flagged</span>
+          <span><b>✦</b> Merchant keywords & custom rules auto-tag</span>
+        </div>
+      </article>
+      <article class="panel custom-rules-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">CUSTOM RULES</p><h3>Your auto-tagging & ignore rules</h3></div>
+        </div>
+        <form id="ruleForm" class="rule-form">
+          <input id="rulePattern" placeholder="Merchant / keyword (e.g. ZOMATO, RENT, CRED)" required>
+          <select id="ruleCategory">
+            <option>Food & dining</option><option>Groceries</option><option>Fuel</option><option>Travel</option>
+            <option>Shopping</option><option>Bills & utilities</option><option>Entertainment</option><option>Health</option>
+            <option>Education</option><option>Rent & housing</option><option>Investments</option><option>Fees & taxes</option><option>Transfers</option><option>Other</option>
+          </select>
+          <select id="ruleType">
+            <option value="expense">Expense</option><option value="transfer">Transfer</option><option value="card_payment">Card payment</option><option value="refund">Refund / reversal</option><option value="cashback">Cashback</option><option value="income">Income</option>
+          </select>
+          <label class="check-label"><input type="checkbox" id="ruleIgnored"> Exclude</label>
+          <button class="import-button" type="submit">Add rule</button>
+        </form>
+        <div id="customRulesList" class="custom-rules-list"></div>
+        <div class="builtin-rules-box">
+          <p class="eyebrow">BUILT-IN EXCLUSIONS &amp; TAGS (STATEMENT CATEGORIES TAKE HIGHEST PRIORITY)</p>
+          <div id="builtinRulesList" class="builtin-rules-grid"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="transactionDialog"><form method="dialog" class="drawer"><button class="dialog-close" value="cancel">×</button><p class="eyebrow">TRANSACTION REVIEW</p><h2 id="drawerTitle">Transaction</h2><p id="drawerSubtitle" class="drawer-subtitle"></p><div class="drawer-amount" id="drawerAmount"></div><label>Category <select id="editCategory"></select></label><label>Type <select id="editType"><option value="expense">Expense</option><option value="refund">Refund / reversal</option><option value="income">Income</option><option value="cashback">Cashback</option><option value="transfer">Transfer</option><option value="card_payment">Card payment</option></select></label><label class="toggle-row"><span>Exclude from analysis <small>For transfers, payments, duplicates or anything you don't want to count.</small></span><input id="editIgnored" type="checkbox"></label><label class="toggle-row"><span>Mark as duplicate <small>Still retained in your ledger, excluded from totals.</small></span><input id="editDuplicate" type="checkbox"></label><label>Note <textarea id="editNote" placeholder="Optional context for future you"></textarea></label><div class="drawer-actions"><button id="saveEdit" class="import-button" value="default">Save changes</button><button id="deleteTxn" type="button" class="quiet-button danger-text">Delete</button></div><p id="ruleReason" class="rule-reason"></p></form></dialog>
+  <dialog id="addTransactionDialog"><form id="addTransactionForm" class="drawer"><button class="dialog-close" type="button" onclick="this.closest('dialog').close()">×</button><p class="eyebrow">MANUAL ENTRY</p><h2>Add transaction</h2><label>Date <input id="addTxnDate" type="date" required></label><label>Description / Merchant <input id="addTxnDesc" type="text" placeholder="e.g. Fuel, Grocery store, Transfer to another account" required></label><div class="drawer-two-col"><label>Amount (₹) <input id="addTxnAmount" type="number" step="0.01" min="0.01" placeholder="0.00" required></label><label>Direction <select id="addTxnDirection"><option value="debit">Debit (Spent)</option><option value="credit">Credit (Received)</option></select></label></div><div class="drawer-two-col"><label>Payment method <input id="addTxnAccount" type="text" placeholder="e.g. Card • 1234, UPI, Cash"></label><label>Category <select id="addTxnCategory"><option>Food &amp; dining</option><option>Groceries</option><option>Fuel</option><option>Travel</option><option>Shopping</option><option>Bills &amp; utilities</option><option>Entertainment</option><option>Health</option><option>Education</option><option>Rent &amp; housing</option><option>Investments</option><option>Fees &amp; taxes</option><option>Cashback &amp; rewards</option><option>Transfers</option><option>Other</option></select></label></div><label>Type <select id="addTxnType"><option value="expense">Expense</option><option value="transfer">Transfer</option><option value="card_payment">Card payment</option><option value="refund">Refund / reversal</option><option value="cashback">Cashback</option><option value="income">Income</option></select></label><label class="toggle-row"><span>Exclude from analysis <small>For transfers, payments, or anything not counted in spend.</small></span><input id="addTxnIgnored" type="checkbox"></label><label>Note <textarea id="addTxnNote" placeholder="Optional note"></textarea></label><p id="addTxnError" class="form-error"></p><button class="import-button" type="submit">Save transaction</button></form></dialog>
+
+  <dialog id="breakdownDialog"><div class="drawer breakdown-drawer"><button class="dialog-close" type="button" onclick="this.closest('dialog').close()">×</button><p class="eyebrow">MONTHLY BREAKDOWN</p><h2 id="breakdownTitle">Breakdown</h2><p id="breakdownTotal" class="drawer-subtitle"></p><div class="breakdown-section"><p class="eyebrow">BY CATEGORY</p><div id="breakdownCategories" class="breakdown-cats"></div></div><div class="breakdown-section"><p class="eyebrow">TRANSACTIONS</p><div id="breakdownTxns" class="breakdown-txns"></div></div><button id="breakdownOpenLedger" type="button" class="import-button">Open in Transactions →</button></div></dialog>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
